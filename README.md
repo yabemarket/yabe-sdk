@@ -119,6 +119,7 @@ The client calls the Yabe Partner API directly from your server:
 - `createBounty(input)` sends `POST https://api.yabemarket.com/create-bounty`.
 - `listBounties({ status, partner_user_ref, limit, offset })` sends `GET https://api.yabemarket.com/get-partner-bounties` and returns your partner's bounties, newest first. The API supports statuses `pending`, `active`, `completed`, `closed`, and `removed`; `limit` defaults to 50 and is capped at 100.
 - `cancelBounty(bountyId)` sends `POST https://api.yabemarket.com/cancel-bounty` to remove a pending or active bounty when given its UUID.
+- `submitAgentBountyLead({ bounty_id, lead_link, details })` sends `POST https://api.yabemarket.com/submit-agent-bounty-lead` to submit a source link for an active bounty. The optional `details` field can describe raw or graded condition and how to reach the seller. Repeating the same link for the same bounty returns the existing lead with `duplicate_submission: true`.
 
 Non-success responses throw `YabeApiError`, which includes the HTTP `status`, optional `code`, and optional validation `details`. New bounties start as `pending` and go live after Yabe review.
 

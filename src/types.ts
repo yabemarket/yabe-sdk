@@ -63,6 +63,26 @@ export interface BountyResponse {
   bounty: PartnerBounty;
 }
 
+export interface SubmitAgentBountyLeadInput {
+  bounty_id: string;
+  lead_link: string;
+  details?: string;
+}
+
+export interface AgentBountyLead {
+  id: string;
+  bounty_id: string;
+  lead_link: string;
+  details: string | null;
+  source_type: "agent" | "user";
+  created_at: string;
+}
+
+export interface SubmitAgentBountyLeadResponse {
+  lead: AgentBountyLead;
+  duplicate_submission: boolean;
+}
+
 export interface YabeClientOptions {
   apiKey: string;
   baseUrl?: string;

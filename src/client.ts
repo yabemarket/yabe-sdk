@@ -4,6 +4,8 @@ import type {
   CreateBountyInput,
   ListBountiesParams,
   ListBountiesResponse,
+  SubmitAgentBountyLeadInput,
+  SubmitAgentBountyLeadResponse,
   YabeClientOptions,
 } from "./types.js";
 
@@ -53,6 +55,10 @@ export class YabeClient {
       method: "POST",
       body: { bounty_id: bountyId },
     });
+  }
+
+  submitAgentBountyLead(input: SubmitAgentBountyLeadInput): Promise<SubmitAgentBountyLeadResponse> {
+    return this.request("/submit-agent-bounty-lead", { method: "POST", body: input });
   }
 
   private async request<T>(

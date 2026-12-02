@@ -72,6 +72,40 @@ describe("YabeClient", () => {
     );
   });
 
+  it("submits an agent bounty lead with bearer auth", async () => {
+    const response = {
+      lead: {
+        id: "00b5115b-1e07-4d86-bd86-4b425c81e541",
+        bounty_id: "a2a3c0d0-ecde-4e47-ae7e-7e7c7d7a9d11",
+        lead_link: "https://example.com/card/1",
+        details: "Seller contact is in the listing.",
+        source_type: "agent",
+        created_at: "2026-12-01T10:00:00.000Z",
+      },
+      duplicate_submission: false,
+    };
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(response), { status: 201 }));
+    const client = new YabeClient({ apiKey: "key", fetch: fetchMock });
+    const input = {
+      bounty_id: "a2a3c0d0-ecde-4e47-ae7e-7e7c7d7a9d11",
+      lead_link: "https://example.com/card/1",
+      details: "Seller contact is in the listing.",
+    };
+
+    await expect(client.submitAgentBountyLead(input)).resolves.toEqual(response);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.yabemarket.com/submit-agent-bounty-lead",
+      expect.objectContaining({
+        method: "POST",
+        headers: {
+          Authorization: "Bearer key",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(input),
+      }),
+    );
+  });
+
   it("returns structured errors for unsuccessful responses", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       new Response(JSON.stringify({ error: "Invalid request", details: { title: ["Required"] } }), { status: 422 }),
