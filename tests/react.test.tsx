@@ -55,6 +55,21 @@ describe("BountyForm", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("submitted for Yabe review");
   });
 
+  it("allows an omitted bounty amount and preserves an explicit zero", async () => {
+    const onSubmit = vi.fn();
+    render(<BountyForm initialValues={{ ...initialValues, bounty_amount: undefined }} onSubmit={onSubmit} />);
+
+    expect(screen.getByLabelText("Bounty amount (USD)")).not.toBeRequired();
+    fireEvent.click(screen.getByRole("button", { name: "Submit bounty" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty("bounty_amount");
+
+    onSubmit.mockClear();
+    fireEvent.change(screen.getByLabelText("Bounty amount (USD)"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit bounty" }));
+    await waitFor(() => expect(onSubmit.mock.calls[0]?.[0]).toHaveProperty("bounty_amount", 0));
+  });
+
   it("attaches the partner user reference supplied as metadata", async () => {
     const onSubmit = vi.fn().mockResolvedValue({ bounty: { status: "pending" } });
     render(<BountyForm partnerUserRef="account-9" onSubmit={onSubmit} initialValues={{ title: "Wanted", card_name: "Card", card_maker: "Topps", year: 1990, bounty_amount: 100, description: "Any copy" }} />);

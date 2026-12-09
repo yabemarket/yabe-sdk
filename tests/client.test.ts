@@ -31,6 +31,25 @@ describe("YabeClient", () => {
     );
   });
 
+  it("allows a partner to omit the bounty amount", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ bounty: { bounty_amount: null, status: "pending" } }), { status: 201 }),
+    );
+    const client = new YabeClient({ apiKey: "key", fetch: fetchMock });
+    const input = {
+      partner_user_ref: "user-1",
+      title: "Wanted card",
+      card_name: "Player",
+      card_maker: "Topps",
+      year: 1990,
+      description: "Looking for a copy",
+    };
+
+    await expect(client.createBounty(input)).resolves.toEqual({ bounty: { bounty_amount: null, status: "pending" } });
+    const [, options] = fetchMock.mock.calls[0]!;
+    expect(JSON.parse(String(options?.body))).not.toHaveProperty("bounty_amount");
+  });
+
   it("sends attached files as multipart without overriding the generated content type", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       new Response(JSON.stringify({ bounty: { status: "pending" } }), { status: 201 }),

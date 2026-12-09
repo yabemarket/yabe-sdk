@@ -35,6 +35,8 @@ const created = await yabe.createBounty({
 console.log(created.bounty.status); // "pending"
 ```
 
+`bounty_amount` is optional. Omit it when the collector has not specified a target price; the API returns `null` for that amount. A supplied `0` remains a real zero-dollar value.
+
 `createBounty` returns a `BountyResponse` containing the created bounty:
 
 ```ts

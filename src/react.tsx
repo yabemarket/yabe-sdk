@@ -141,8 +141,8 @@ export function BountyForm({ onSubmit, partnerUserRef, initialValues, onSuccess,
       return;
     }
 
-    const bountyAmount = Number(values.bounty_amount.replace(/,/g, ""));
-    if (!Number.isInteger(bountyAmount) || bountyAmount < 0 || bountyAmount > 100000000) {
+    const bountyAmount = values.bounty_amount === "" ? undefined : Number(values.bounty_amount.replace(/,/g, ""));
+    if (bountyAmount !== undefined && (!Number.isInteger(bountyAmount) || bountyAmount < 0 || bountyAmount > 100000000)) {
       setErrorMessage("Enter a whole-dollar bounty amount between $0 and $100,000,000.");
       return;
     }
@@ -161,7 +161,7 @@ export function BountyForm({ onSubmit, partnerUserRef, initialValues, onSuccess,
       card_name: values.card_name.trim(),
       card_maker: values.card_maker.trim(),
       year: Number(values.year),
-      bounty_amount: bountyAmount,
+      ...(bountyAmount === undefined ? {} : { bounty_amount: bountyAmount }),
       ...(findersFee === undefined ? {} : { finders_fee: findersFee }),
       description: values.description.trim(),
       graded: values.graded,
@@ -202,11 +202,10 @@ export function BountyForm({ onSubmit, partnerUserRef, initialValues, onSuccess,
         <input required type="number" min={1800} max={2100} step={1} value={values.year} onChange={(event) => update("year", event.target.value)} />
       </label>
       <label>
-        Bounty amount (USD)
+        Bounty amount (USD) <span>Optional</span>
         <span className="yabe-currency-input">
           <input
             aria-label="Bounty amount (USD)"
-            required
             type="text"
             inputMode="numeric"
             pattern="[0-9,]*"

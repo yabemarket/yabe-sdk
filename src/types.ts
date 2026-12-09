@@ -13,7 +13,7 @@ export interface CreateBountyInput {
   card_name: string;
   card_maker: string;
   year: number;
-  bounty_amount: number;
+  bounty_amount?: number;
   finders_fee?: number;
   description: string;
   graded?: boolean;
@@ -33,7 +33,7 @@ export interface PartnerBounty {
   year: number;
   graded: boolean;
   grade: string | null;
-  bounty_amount: number;
+  bounty_amount: number | null;
   finders_fee: number | null;
   description: string;
   images: string[];
